@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockLearn - 뉴스로 배우는 주식</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background-color: #f8f9fa;
+        }
+
+        header {
+            background-color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: #3498db;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #7f8c8d;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #3498db;
+        }
+
+        .hero {
+            max-width: 1200px;
+            margin: 4rem auto 3rem;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .categories {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+        }
+
+        .category-chip {
+            padding: 0.6rem 1.5rem;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .category-chip:hover, .category-chip.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .news-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .news-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .news-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .news-card-content {
+            display: flex;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .news-image {
+            width: 200px;
+            height: 130px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .news-info {
+            flex: 1;
+        }
+
+        .news-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background-color: #e8f4f8;
+            color: #3498db;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        .news-description {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .news-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #95a5a6;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .trending-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .trending-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+        }
+
+        .trending-number {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background-color: #3498db;
+            color: white;
+            text-align: center;
+            line-height: 24px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 0.8rem;
+        }
+
+        .trending-title {
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        .stock-ticker {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stock-ticker:last-child {
+            border-bottom: none;
+        }
+
+        .stock-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .stock-price {
+            font-weight: 600;
+        }
+
+        .stock-price.up {
+            color: #e74c3c;
+        }
+
+        .stock-price.down {
+            color: #3498db;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 2rem;
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .news-card-content {
+                flex-direction: column;
+            }
+
+            .news-image {
+                width: 100%;
+                height: 180px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">Stock<span>Learn</span></div>
+            <ul class="nav-links">
+                <li><a href="#home">홈</a></li>
+                <li><a href="#news">뉴스</a></li>
+                <li><a href="#learn">학습</a></li>
+                <li><a href="#market">시장</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>뉴스로 배우는 스마트한 투자</h1>
+        <p>실시간 주식 뉴스와 함께 시장을 이해하고 배워나가세요</p>
+        <div class="search-box">
+            <input type="text" placeholder="관심있는 기업이나 키워드를 검색하세요">
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="category-chip active">전체</div>
+        <div class="category-chip">국내증시</div>
+        <div class="category-chip">해외증시</div>
+        <div class="category-chip">기업분석</div>
+        <div class="category-chip">경제이슈</div>
+        <div class="category-chip">투자전략</div>
+    </section>
+
+    <main class="main-content">
+        <div class="news-grid">
+            <article class="news-card">
+                <div class="news-card-content">
+                    <div class="news-image">📈</div>
+                    <div class="news-info">
+                        <span class="news-tag">국내증시</span>
+                        <h2 class="news-title">삼성전자, AI 반도체 수요 급증으로 3분기 실적 깜짝 성장</h2>
+                        <p class="news-description">삼성전자가 3분기 영업이익이 전년 대비 277% 증가한 10.3조원을 기록하며 시장 예상을 크게 상회했다. 데이터센터용 고대역폭 메모리(HBM) 수요가...</p>
+                        <div class="news-meta">
+                            <span>📰 매일경제</span>
+                            <span>⏰ 2시간 전</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <div class="news-card-content">
+                    <div class="news-image">🚗</div>
+                    <div class="news-info">
+                        <span class="news-tag">기업분석</span>
+                        <h2 class="news-title">현대차그룹, 전기차 시장 공략 강화...신차 라인업 대폭 확대</h2>
+                        <p class="news-description">현대차그룹이 2025년까지 전기차 신차 15종을 출시하며 글로벌 전기차 시장 공략을 본격화한다. 아이오닉 시리즈의 성공에 힘입어...</p>
+                        <div class="news-meta">
+                            <span>📰 한국경제</span>
+                            <span>⏰ 4시간 전</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <div class="news-card-content">
+                    <div class="news-image">💊</div>
+                    <div class="news-info">
+                        <span class="news-tag">바이오</span>
+                        <h2 class="news-title">삼성바이오로직스, 글로벌 제약사와 5조원 규모 CMO 계약 체결</h2>
+                        <p class="news-description">삼성바이오로직스가 글로벌 빅파마와 5조원 규모의 위탁생산(CMO) 계약을 체결했다고 밝혔다. 이는 국내 바이오 업계 최대 규모로...</p>
+                        <div class="news-meta">
+                            <span>📰 서울경제</span>
+                            <span>⏰ 5시간 전</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <div class="news-card-content">
+                    <div class="news-image">🏦</div>
+                    <div class="news-info">
+                        <span class="news-tag">경제이슈</span>
+                        <h2 class="news-title">한국은행, 기준금리 동결...물가 안정세 지속 주목</h2>
+                        <p class="news-description">한국은행 금융통화위원회가 기준금리를 3.50%로 동결했다. 소비자물가 상승률이 2%대 중반으로 안정되면서...</p>
+                        <div class="news-meta">
+                            <span>📰 연합뉴스</span>
+                            <span>⏰ 6시간 전</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <div class="news-card-content">
+                    <div class="news-image">🌐</div>
+                    <div class="news-info">
+                        <span class="news-tag">해외증시</span>
+                        <h2 class="news-title">엔비디아 주가 신고점 경신...AI 칩 수요 지속 전망</h2>
+                        <p class="news-description">엔비디아가 3분기 실적 발표에서 시장 예상을 뛰어넘는 실적을 발표하며 주가가 사상 최고치를 경신했다. AI 데이터센터 수요가...</p>
+                        <div class="news-meta">
+                            <span>📰 이데일리</span>
+                            <span>⏰ 7시간 전</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <h3>🔥 실시간 인기 뉴스</h3>
+                <div class="trending-item">
+                    <span class="trending-number">1</span>
+                    <span class="trending-title">테슬라, 사이버트럭 생산 목표 달성</span>
+                </div>
+                <div class="trending-item">
+                    <span class="trending-number">2</span>
+                    <span class="trending-title">카카오뱅크 3분기 순이익 20% 증가</span>
+                </div>
+                <div class="trending-item">
+                    <span class="trending-number">3</span>
+                    <span class="trending-title">SK하이닉스 HBM3E 양산 본격화</span>
+                </div>
+                <div class="trending-item">
+                    <span class="trending-number">4</span>
+                    <span class="trending-title">네이버 AI 검색 서비스 확대</span>
+                </div>
+                <div class="trending-item">
+                    <span class="trending-number">5</span>
+                    <span class="trending-title">LG에너지솔루션 북미 공장 증설</span>
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>📊 주요 종목 시세</h3>
+                <div class="stock-ticker">
+                    <span class="stock-name">삼성전자</span>
+                    <span class="stock-price up">72,500원 ▲2.1%</span>
+                </div>
+                <div class="stock-ticker">
+                    <span class="stock-name">SK하이닉스</span>
+                    <span class="stock-price up">185,000원 ▲3.5%</span>
+                </div>
+                <div class="stock-ticker">
+                    <span class="stock-name">현대차</span>
+                    <span class="stock-price down">248,500원 ▼0.8%</span>
+                </div>
+                <div class="stock-ticker">
+                    <span class="stock-name">NAVER</span>
+                    <span class="stock-price up">195,000원 ▲1.2%</span>
+                </div>
+                <div class="stock-ticker">
+                    <span class="stock-name">카카오</span>
+                    <span class="stock-price down">48,200원 ▼1.5%</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 StockLearn. 뉴스로 배우는 스마트한 투자</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #95a5a6;">투자에 대한 최종 결정은 본인의 판단에 따라야 하며, 어떠한 경우에도 본 정보는 투자 결정의 근거가 될 수 없습니다.</p>
+    </footer>
+
+    <script>
+        // 카테고리 칩 클릭 이벤트
+        document.querySelectorAll('.category-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 뉴스 카드 클릭 이벤트
+        document.querySelectorAll('.news-card').forEach(card => {
+            card.addEventListener('click', function() {
+                alert('뉴스 상세 페이지로 이동합니다.');
+            });
+        });
+    </script>
+</body>
+</html>
